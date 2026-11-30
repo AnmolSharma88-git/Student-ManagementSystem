@@ -10,6 +10,19 @@ Express API for the Campusly React frontend. The backend remains the source of t
 
 The server listens on `PORT` (3000 by default). The frontend development proxy forwards `/api` requests to this port.
 
+## Deploy to Vercel
+
+Import the GitHub repository as a Node.js/Express project with the repository root as the project root. Vercel runs the exported Express app in `server.js`; database connections are created on demand and reused for warm function instances. Do not configure a custom build command.
+
+Add these values in Vercel Project Settings > Environment Variables for Production (and Preview only if you intend to use preview deployments):
+
+- `MONGODB_URI`: the MongoDB Atlas connection string for the production database.
+- `JWT_SECRET`: a long, random secret that is different from any local or development secret.
+- `FRONTEND_ORIGINS`: the exact deployed frontend origin, without a trailing slash.
+- `AUTH_COOKIE_SAME_SITE=none` and `AUTH_COOKIE_SECURE=true` when the frontend and API use different Vercel domains.
+
+Set `JWT_EXPIRES_IN` only if you want to override the default `2d`. Never commit these secret values or put them in frontend `VITE_` variables. Redeploy after setting or changing environment variables. A production database must be reachable from Vercel; do not use a localhost MongoDB URI.
+
 ## Cookie authentication and CSRF
 
 Login sets a signed JWT in the `campusly_access` HttpOnly cookie; the JWT is not returned in JSON. The frontend sends cookies with Axios credentials and never reads the JWT. `GET /api/auth/me` restores the session, while `POST /api/auth/logout` clears the cookie. Password changes also clear it.
