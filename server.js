@@ -65,6 +65,10 @@ app.use('/api', async (req, res, next) => {
     return next();
 });
 
+app.use('/', (req, res) => {
+    res.status(200).json({ message: 'Welcome to the Student Management System API' });
+});
+
 app.use('/api/students', studentRoutes);
 app.use('/api/courses', courseRoutes);
 app.use('/api/faculty', facultyRoutes);
