@@ -18,8 +18,8 @@ Add these values in Vercel Project Settings > Environment Variables for Producti
 
 - `MONGODB_URI`: the MongoDB Atlas connection string for the production database.
 - `JWT_SECRET`: a long, random secret that is different from any local or development secret.
-- `FRONTEND_ORIGINS`: the exact deployed frontend origin, without a trailing slash.
-- `AUTH_COOKIE_SAME_SITE=none` and `AUTH_COOKIE_SECURE=true` when the frontend and API use different Vercel domains.
+- `FRONTEND_ORIGINS`: the exact deployed frontend origin, without a trailing slash. This is required for CSRF checks on state-changing requests.
+- `AUTH_COOKIE_SAME_SITE=lax` (the default) and `AUTH_COOKIE_SECURE=true` for the frontend's same-origin Vercel API proxy. Use `none` only when the browser calls the API domain directly from a different site.
 
 Set `JWT_EXPIRES_IN` only if you want to override the default `2d`. Never commit these secret values or put them in frontend `VITE_` variables. Redeploy after setting or changing environment variables. A production database must be reachable from Vercel; do not use a localhost MongoDB URI.
 
