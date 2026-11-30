@@ -29,7 +29,7 @@ const studentSchema = new mongoose.Schema ({
         validate :[
             {
                 validator: function(value){
-                    return (/^\w+([\.-]?\w+)*@\w+([\.-]?\w+)*(\.\w{2,3})+$/.test(value));
+                    return (/^[^\s@]+@[^\s@]+\.[A-Za-z]{2,}$/.test(value));
                 },
                 message: "Please enter a valid email"
             }
@@ -60,6 +60,10 @@ const studentSchema = new mongoose.Schema ({
                 message: "Password should contain at least one uppercase letter, one lowercase letter, one digit, and one special character"
             }
         ]
+    },
+    passwordChangedAt:{
+        type:Date,
+        select:false
     },
     phone: {
         type:Number,
@@ -95,7 +99,6 @@ const studentSchema = new mongoose.Schema ({
         type:Number,
         required:false,
         trim:true,
-        unique:true,
         validate:[
             {
                 validator:function(value){
@@ -153,6 +156,8 @@ const studentSchema = new mongoose.Schema ({
         ]
     }
 },{timestamps:true });
+
+studentSchema.index({ enrollementNumber: 1 }, { unique: true, sparse: true });
 
 studentSchema.pre('save', async function () {
     if (!this.isModified('password')) return;

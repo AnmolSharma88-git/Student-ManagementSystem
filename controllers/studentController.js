@@ -44,7 +44,7 @@ exports.updateStudent = async (req, res) =>{
 
         let allowedFields;
         if (isSelfUpdate) {
-            allowedFields = ['name', 'email', 'phone', 'password', 'address', 'semester'];
+            allowedFields = ['name', 'email', 'phone', 'address', 'semester'];
         } else if (req.user.role === 'admin') {
             // , password, enrollementNumber 
             allowedFields = [

@@ -3,7 +3,8 @@ const Course = require('../model/course');
 
 exports.getAllCourses = async (req,res) =>{
     try {
-        const courses = await Course.find();
+        const courses = await Course.find()
+            .select('courseName courseCode department semester description');
         res.status(200).json(courses);
     } catch(error) {
         res.status(500).json({error:error.message });
@@ -12,7 +13,8 @@ exports.getAllCourses = async (req,res) =>{
 
 exports.getCourseById = async (req, res) => {
     try {
-        const courses = await Course.findById(req.params.id);
+        const courses = await Course.findById(req.params.id)
+            .select('courseName courseCode department semester description');
         if (!courses) {
             return res.status(404).json({ message: "Course not found" });
         }

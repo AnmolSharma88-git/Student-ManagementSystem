@@ -36,7 +36,7 @@ const facultySchema = new mongoose.Schema({
             },
             {
                 validator:function(value){
-                    return (/^\w+([\.-]?\w+)*@\w+([\.-]?\w+)*(\.\w{2,3})+$/.test(value));
+                    return (/^[^\s@]+@[^\s@]+\.[A-Za-z]{2,}$/.test(value));
                 },
                 message: "Please enter a valid email"
             }
@@ -67,6 +67,10 @@ const facultySchema = new mongoose.Schema({
                 message: "Password should contain at least one uppercase letter, one lowercase letter, one digit, and one special character"
             }
         ]
+    },
+    passwordChangedAt:{
+        type:Date,
+        select:false
     },
     phone:{
         type:Number,

@@ -3,22 +3,51 @@ const Faculty = require('../model/faculty');
 
 exports.getAllFaculty = async (req, res) => {
     try {
-        const faculty = await Faculty.find();
+        const faculty = await Faculty.find({ role: 'faculty' })
+            .select('name department specialization');
         res.status(200).json(faculty);
     } catch (error) {
-        res.status(500).json({ error: error.message });
+        res.status(500).json({ message: 'Could not load faculty' });
     }
 };
 
 exports.getFacultyById = async (req, res) => {
     try {
-        const faculty = await Faculty.findById(req.params.id);
+        const faculty = await Faculty.findOne({
+            _id: req.params.id,
+            role: 'faculty'
+        }).select('name department specialization');
         if (!faculty) {
             return res.status(404).json({message: "Faculty not found"});
         }
         res.status(200).json(faculty);
     } catch (error) {
-        res.status(500).json({ error: error.message });
+        res.status(500).json({ message: 'Could not load faculty member' });
+    }
+};
+
+exports.getManagedFaculty = async (req, res) => {
+    try {
+        const faculty = await Faculty.find({ role: 'faculty' })
+            .select('-password -passwordChangedAt');
+        res.status(200).json(faculty);
+    } catch (error) {
+        res.status(500).json({ message: 'Could not load faculty directory' });
+    }
+};
+
+exports.getManagedFacultyById = async (req, res) => {
+    try {
+        const faculty = await Faculty.findOne({
+            _id: req.params.id,
+            role: 'faculty'
+        }).select('-password -passwordChangedAt');
+        if (!faculty) {
+            return res.status(404).json({ message: "Faculty not found" });
+        }
+        return res.status(200).json(faculty);
+    } catch (error) {
+        return res.status(500).json({ message: 'Could not load faculty member' });
     }
 };
 
@@ -44,9 +73,9 @@ exports.updateFaculty= async (req, res) =>{
         }
 
         if (isSelfUpdate && req.user.role === 'faculty') {
-            allowedFields = ['name', 'email', 'phone', 'password', 'experience'];
+            allowedFields = ['name', 'email', 'phone', 'experience'];
         } else if (isSelfUpdate && req.user.role === 'admin') {
-            allowedFields = ['name', 'email', 'phone', 'password'];
+            allowedFields = ['name', 'email', 'phone'];
         } else if (req.user.role === 'admin') {
             allowedFields = ['name', 'email', 'phone', 'dob','specialization','department', 'experience', 'role'];
         } else {
