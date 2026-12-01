@@ -23,14 +23,15 @@ function durationToMilliseconds(duration) {
     return milliseconds;
 }
 
-const sameSite = (process.env.AUTH_COOKIE_SAME_SITE || 'lax').toLowerCase();
+const isProduction = process.env.NODE_ENV === 'production';
+const sameSite = (
+    process.env.AUTH_COOKIE_SAME_SITE || (isProduction ? 'none' : 'lax')
+).toLowerCase();
 if (!['strict', 'lax', 'none'].includes(sameSite)) {
     throw new Error('AUTH_COOKIE_SAME_SITE must be strict, lax, or none');
 }
 
-const secure =
-    process.env.NODE_ENV === 'production' ||
-    process.env.AUTH_COOKIE_SECURE === 'true';
+const secure = isProduction || process.env.AUTH_COOKIE_SECURE === 'true';
 
 if (sameSite === 'none' && !secure) {
     throw new Error('AUTH_COOKIE_SAME_SITE=none requires a Secure cookie');

@@ -1,4 +1,6 @@
 const assert = require('node:assert/strict');
+const { execFileSync } = require('node:child_process');
+const path = require('node:path');
 const test = require('node:test');
 const bcrypt = require('bcrypt');
 const jwt = require('jsonwebtoken');
@@ -16,6 +18,35 @@ const {
     AUTH_COOKIE_OPTIONS,
     AUTH_COOKIE_CLEAR_OPTIONS
 } = require('../config/authCookie');
+
+test('auth cookie defaults support direct production API calls but stay lax locally', () => {
+    const configScript = `
+        const { AUTH_COOKIE_OPTIONS } = require('./config/authCookie');
+        process.stdout.write(JSON.stringify(AUTH_COOKIE_OPTIONS));
+    `;
+    const loadCookieOptions = (nodeEnv) => JSON.parse(execFileSync(
+        process.execPath,
+        ['-e', configScript],
+        {
+            cwd: path.resolve(__dirname, '..'),
+            env: {
+                ...process.env,
+                NODE_ENV: nodeEnv,
+                AUTH_COOKIE_SAME_SITE: '',
+                AUTH_COOKIE_SECURE: ''
+            },
+            encoding: 'utf8'
+        }
+    ));
+
+    const productionOptions = loadCookieOptions('production');
+    assert.equal(productionOptions.sameSite, 'none');
+    assert.equal(productionOptions.secure, true);
+
+    const localOptions = loadCookieOptions('development');
+    assert.equal(localOptions.sameSite, 'lax');
+    assert.equal(localOptions.secure, false);
+});
 
 function createResponse() {
     return {

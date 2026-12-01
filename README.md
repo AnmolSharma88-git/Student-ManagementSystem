@@ -19,7 +19,7 @@ Add these values in Vercel Project Settings > Environment Variables for Producti
 - `MONGODB_URI`: the MongoDB Atlas connection string for the production database.
 - `JWT_SECRET`: a long, random secret that is different from any local or development secret.
 - `FRONTEND_ORIGINS`: the exact deployed frontend origin, without a trailing slash. This is required for CSRF checks on state-changing requests.
-- `AUTH_COOKIE_SAME_SITE=lax` (the default) and `AUTH_COOKIE_SECURE=true` for the frontend's same-origin Vercel API proxy. Use `none` only when the browser calls the API domain directly from a different site.
+- `AUTH_COOKIE_SAME_SITE=none` when the browser calls this API directly from a separate frontend origin, as with separate Render web services. Production cookies are automatically Secure. Same-origin API proxies can use `lax`.
 
 Set `JWT_EXPIRES_IN` only if you want to override the default `2d`. Never commit these secret values or put them in frontend `VITE_` variables. Redeploy after setting or changing environment variables. A production database must be reachable from Vercel; do not use a localhost MongoDB URI.
 
@@ -28,7 +28,7 @@ Set `JWT_EXPIRES_IN` only if you want to override the default `2d`. Never commit
 Login sets a signed JWT in the `campusly_access` HttpOnly cookie; the JWT is not returned in JSON. The frontend sends cookies with Axios credentials and never reads the JWT. `GET /api/auth/me` restores the session, while `POST /api/auth/logout` clears the cookie. Password changes also clear it.
 
 - `JWT_EXPIRES_IN` controls token lifetime using a positive duration such as `2d`; cookie `maxAge` is derived from the same value.
-- `AUTH_COOKIE_SAME_SITE` accepts `lax` (default), `strict`, or `none`. `none` requires a Secure cookie.
+- `AUTH_COOKIE_SAME_SITE` accepts `lax`, `strict`, or `none`. It defaults to `none` in production and `lax` locally; `none` requires a Secure cookie.
 - `AUTH_COOKIE_SECURE=true` enables Secure cookies for HTTPS development. Production always uses Secure cookies.
 - `AUTH_COOKIE_DOMAIN` is optional and should be set only when sharing the cookie across subdomains.
 - State-changing requests require an `Origin` (or, if absent, `Referer`) matching an exact entry in `FRONTEND_ORIGINS`. Configure the real browser origin for same-origin reverse-proxy deployments too.
